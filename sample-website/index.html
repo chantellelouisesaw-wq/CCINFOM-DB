@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="en" data-bs-theme="light">
+  <!-- website heading -->
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- page title -->
     <title>Bootstrap demo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <!-- css stylesheet -->
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <nav class="navbar lg:navbar-expand bg-1" data-bs-theme="dark">
       <div class="container">
-        <a class="navbar-brand" href="#">Navbar</a>
+        <!-- <a class="navbar-brand" href="#">Navbar</a> -->
         <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon" aria-hidden="true"></span>
         </button>
@@ -21,12 +24,15 @@
           </div>
           <div class="drawer-body">
             <ul class="navbar-nav me-auto mb-2 lg:mb-0">
+              <!-- home page navigation button -->
               <li class="nav-item">
-                <a class="nav-link active" aria-current="page" href="#">Home</a>
+                <a class="nav-link active" aria-current="page" href="index.html">Home</a>
               </li>
+              <!-- dashboard navigation button -->
               <li class="nav-item">
-                <a class="nav-link" href="#">Link</a>
+                <a class="nav-link" href="dashboard.html">Dashboard</a>
               </li>
+              <!-- drop down navigation menu -->
               <li class="nav-item">
                 <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">
                   Menu
@@ -42,6 +48,7 @@
                 <a class="nav-link disabled" aria-disabled="true">Disabled</a>
               </li>
             </ul>
+            <!-- search bar + search button -->
             <form class="d-flex" role="search">
               <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
               <button class="btn-outline theme-success" type="submit">Search</button>
@@ -50,7 +57,7 @@
         </dialog>
       </div>
     </nav>
-
+    <!-- website body -->
     <div class="container my-5">
       <h1>Hello, world!</h1>
       <div class="col-lg-8 px-0">

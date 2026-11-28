@@ -11,7 +11,12 @@
   "scripts": {
     "start": "sirv --dev --no-clear --port 3000"
   },
+  "dependencies": {
+    "bootstrap": "6.0.0-alpha.2"
+  },
   "devDependencies": {
     "sirv-cli": "^3.0.1"
   }
 }
+
+
