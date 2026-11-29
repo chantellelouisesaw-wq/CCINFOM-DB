@@ -1,23 +1,34 @@
+<!-- welcome page for log-in, first page that user sees when opening site 
+    TODO:
+    - add link to main site (home.html) if password is successful
+    - add website icon + animal DB name
+-->
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="width=device-width, initial-scale=1">
+    <!-- page title -->
     <title>Animal Database Sign-in</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+    <!-- css stylesheet -->
     <link rel="stylesheet" href="styles.css">
   </head>
   <body class="d-flex align-items-center py-4 bg-1 min-vh-100">
     <main class="form-signin w-100 m-auto">
+        <!-- sign in page for log-in -->
       <form>
-        <!-- replace image here -->
+        <!-- image icon -->
         <img class="mb-4" src="https://getbootstrap.com/docs/6.0/assets/brand/bootstrap-logo.svg" alt="Bootstrap" width="72" height="57">
-        <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+        <h1 class="h3 mb-3 fw-normal">Welcome! Please sign in</h1>
+        <!-- input email address -->
         <div class="form-floating">
           <label for="floatingInput">Email address</label>
           <input type="email" class="form-control" id="floatingInput" placeholder="name@example.com">
         </div>
+        <!-- input password -->
         <div class="form-floating">
           <label for="floatingPassword">Password</label>
           <input type="password" class="form-control" id="floatingPassword" placeholder="Password">

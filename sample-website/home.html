@@ -1,3 +1,9 @@
+<!-- animal DB homepage 
+    TODO:
+    - add website icon + animal DB name
+    - fill up with content
+-->
+
 <!doctype html>
 <html lang="en" data-bs-theme="light">
   <!-- website heading -->
@@ -14,6 +20,7 @@
   <body>
     <nav class="navbar lg:navbar-expand bg-1" data-bs-theme="dark">
       <div class="container">
+        <!-- navigation bar sizing -->
         <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon" aria-hidden="true"></span>
         </button>
@@ -32,7 +39,7 @@
               <li class="nav-item">
                 <a class="nav-link" href="dashboard.html">Dashboard</a>
               </li>
-              <!-- drop down navigation menu -->
+              <!-- sample drop down navigation menu -->
               <li class="nav-item">
                 <button class="nav-link" type="button" data-bs-toggle="menu" aria-expanded="false">
                   Menu
@@ -43,9 +50,6 @@
                   <hr class="menu-divider">
                   <a class="menu-item" href="#">Something else here</a>
                 </div>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link disabled" aria-disabled="true">Disabled</a>
               </li>
             </ul>
             <!-- search bar + search button -->
@@ -68,6 +72,7 @@
 
         <a href="https://getbootstrap.com" class="btn-solid theme-primary">Read the Bootstrap docs</a>
         <a href="https://github.com/twbs/examples" class="btn-solid theme-secondary">View on GitHub</a>
+        <!-- sample boostrap assets -->
         <button id="button" aria-describedby="tooltip">I'm a button</button>
         <button type="button" class="btn-solid theme-primary"
           data-bs-toggle="tooltip"
@@ -75,8 +80,9 @@
           Tooltip
         </button>
         <hr class="col-1 my-4">
+        <!-- datepicker -->
         <div class="form-field">
-          <label for="datepicker2" class="form-label">This is a datepicker field</label>
+          <label for="datepicker2" class="form-label">This is a datepicker field</label> 
           <input type="text" class="form-control w-12" id="datepicker2" data-bs-toggle="datepicker" autocomplete="off" placeholder="Choose date…">
           <div class="form-text">
             Pick Date </div>
@@ -121,23 +127,6 @@
           ><svg class="bi me-2" width="40" height="32" aria-hidden="true">
             <use href="#bootstrap"></use></svg
         ></a>
-        <ul class="nav md:col-4 justify-content-end">
-          <li class="nav-item">
-            <a href="#" class="nav-link px-2 fg-2">Home</a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link px-2 fg-2">Features</a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link px-2 fg-2">Pricing</a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link px-2 fg-2">FAQs</a>
-          </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link px-2 fg-2">About</a>
-          </li>
-        </ul>
       </footer>
     </div>
 </html>

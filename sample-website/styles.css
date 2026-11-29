@@ -5,9 +5,10 @@ main {
   color: #212529;
   color-scheme: light;
 }
+
 /*
- * CSS from dashboard
- */
+ * CSS for dashboard
+*/
 
  .bi {
   display: inline-block;
@@ -16,8 +17,8 @@ main {
 }
 
 /*
- * Sidebar
- */
+ * CSS for Sidebar
+*/
 
 @media (min-width: 768px) {
   .sidebar .md\:drawer {
@@ -45,8 +46,8 @@ main {
 }
 
 /*
- * Navbar
- */
+ * CSS for Navbar
+*/
 
 .navbar-brand {
   padding-top: .75rem;
@@ -60,7 +61,7 @@ main {
 }
 
 /*
- * Form sign-in
+ * CSS for Form sign-in
  */
 
 .form-signin {
