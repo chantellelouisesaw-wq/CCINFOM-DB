@@ -41,7 +41,7 @@ DROP TABLE IF EXISTS `animal_medical_condition`;
 CREATE TABLE `animal_medical_condition` (
 	`medicalcondtion_ID` INT(12) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     /*`medicalrecord_ID` int(12) NOT NULL,*/
-	`condition_name` varchar(256) NOT NULL,
+	`condition_name` varchar(256) UNIQUE NOT NULL,
     `condition_classification` ENUM('Chronic', 'Acute') DEFAULT 'Acute',
     /*`condition_state` ENUM('Active', 'Resolved') DEFAULT 'Active',*/
     `start_date` DATE NOT NULL,
@@ -51,55 +51,53 @@ CREATE TABLE `animal_medical_condition` (
 DROP TABLE IF EXISTS `volunteers`;
 CREATE TABLE `volunteers` (
     `volunteer_ID` INT(12) AUTO_INCREMENT PRIMARY KEY NOT NULL,
-	`volunteer_name` varchar(256) NOT NULL,
+	`volunteer_name` varchar(256) UNIQUE NOT NULL,
     `role` varchar(256) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 DROP TABLE IF EXISTS `volunteer_shift`;
 CREATE TABLE `volunteer_shift` (
-	`shift_ID` INT(12) AUTO_INCREMENT PRIMARY KEY NOT NULL,
+	`shift_ID` INT(12) AUTO_INCREMENT NOT NULL,
     `volunteer_ID` int(12) NOT NULL,
     `branch` varchar(256) NOT NULL,
-    `date` DATE NOT NULL
+    `date` DATE NOT NULL,
+    PRIMARY KEY (volunteer_ID, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 DROP TABLE IF EXISTS `adoptions`;
 CREATE TABLE `adoptions` (
-	`adoption_ID` int(12) NOT NULL,
+	`adoption_ID` int(12) PRIMARY KEY NOT NULL,
 	`adopter_name` varchar(256) NOT NULL,
 	`age` int(3) DEFAULT NULL,
     `city` varchar(256) NOT NULL,
     `barangay` varchar(256) NOT NULL,
     `phone_number` int(12) DEFAULT NULL,
-    `animal_ID` int(11) DEFAULT NULL,
+    `animal_ID` int(11) UNIQUE DEFAULT NULL,
     `email` varchar(256) NOT NULL,
 	`date_adopted` DATE NOT NULL,
-    `status`ENUM('On-going', 'Pending', 'Completed') DEFAULT 'Pending',
-	PRIMARY KEY (`adoption_ID`)
+    `status`ENUM('On-going', 'Pending', 'Completed') DEFAULT 'Pending'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 DROP TABLE IF EXISTS `donations`;
 CREATE TABLE `donations` (
-	`reference_number` int(12) NOT NULL,
+	`reference_number` int(12)PRIMARY KEY NOT NULL,
     `item_ID` int(12) NOT NULL,
 	`donor_name` varchar(256) NOT NULL,
     `branch` varchar(256) NOT NULL,
     `donation_type`ENUM('Cash', 'In-kind') DEFAULT 'In-kind',
     `cash_amount` int(6) NOT NULL,
     `in_kind_quantity` int(6) NOT NULL,
-    `date_received` DATE NOT NULL,
-	PRIMARY KEY (`reference_number`)
+    `date_received` DATE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 DROP TABLE IF EXISTS `supplies_inventory`;
 CREATE TABLE `supplies_inventory` (
-	`item_ID` int(12) NOT NULL,
-	`item_name` varchar(256) NOT NULL,
+	`item_ID` int(12) PRIMARY KEY  NOT NULL,
+	`item_name` varchar(256) UNIQUE NOT NULL ,
     `description` ENUM('Usage', 'Restock') NOT NULL,
     `category`ENUM('Medicine', 'Food', 'Cash') DEFAULT 'Cash',
     `quantity` int(6) NOT NULL,
-    `record_date` DATE NOT NULL,
-	PRIMARY KEY (`item_ID`)
+    `record_date` DATE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 
