@@ -19,10 +19,10 @@ CREATE TABLE `animal_information` (
 LOCK TABLES `animal_information` WRITE;
 
 INSERT INTO `animal_information`(name, date_registry, branch, status,age, diet, species, breed, skin_color, eye_color) 
-VALUES 	('APPLE', '2026-01-31', 'Cavite','Alive',  20, 'Normal', 'Turtle', 'idk man', 'idk man', 'idk man'),
-		('BANANA','2026-02-28' ,'Cavite','Alive', 10, 'Normal', 'Dog', 'idk man', 'idk man', 'idk man'),
-		('MANGO','2026-03-30','Manila', 'Deceased', 10, 'Normal', 'Cat', 'idk man', 'idk man', 'idk man'),
-		('TOMATO','2026-04-30','Manila', 'Deceased', 20, 'Normal', 'Turtle', 'idk man', 'idk man', 'idk man');
+VALUES 	('APPLE', '2026-01-31', "Cavite",'Alive',  20, "Normal", "Turtle", "idk man", "idk man", "idk man"),
+		('BANANA','2026-02-28' ,"Cavite",'Alive', 10, "Normal", "Dog", "idk man", "idk man", "idk man"),
+		('MANGO','2026-03-30',"Manila", 'Deceased', 10, "Normal", "Cat", "idk man", "idk man", "idk man"),
+		('TOMATO','2026-04-30',"Manila", 'Deceased', 20, "Normal", "Turtle", "idk man", "idk man", "idk man");
 UNLOCK TABLES;
 
 DROP TABLE IF EXISTS `animal_medical_treatment`;
@@ -57,11 +57,11 @@ CREATE TABLE `volunteers` (
 
 DROP TABLE IF EXISTS `volunteer_shift`;
 CREATE TABLE `volunteer_shift` (
-	`shift_ID` INT(12) AUTO_INCREMENT NOT NULL,
+	`shift_ID` INT(12) PRIMARY KEY AUTO_INCREMENT NOT NULL,
     `volunteer_ID` int(12) NOT NULL,
     `branch` varchar(256) NOT NULL,
     `date` DATE NOT NULL,
-    PRIMARY KEY (volunteer_ID, date)
+    CONSTRAINT vs_pair UNIQUE (volunteer_ID, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 DROP TABLE IF EXISTS `adoptions`;
