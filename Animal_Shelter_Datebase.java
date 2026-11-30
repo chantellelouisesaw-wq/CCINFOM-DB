@@ -5,10 +5,10 @@ public class Animal_Shelter_Datebase {
     private static String USERNAME;
     private static String PASSWORD;
     private static Connection connection;
-    private static final Animal_Information info = new Animal_Information(connection);
-    private static final Adoptions adoptions = new Adoptions(connection);
-    private static final Animal_Medical_Treatment animal_medical_treatment = new Animal_Medical_Treatment(connection);
-    private static final Animal_Medical_Condition animal_medical_condition = new Animal_Medical_Condition(connection);
+    //private static final Animal_Information info = new Animal_Information(connection);
+    //private static final Adoptions adoptions = new Adoptions(connection);
+    //private static final Animal_Medical_Treatment animal_medical_treatment = new Animal_Medical_Treatment(connection);
+    //private static final Animal_Medical_Condition animal_medical_condition = new Animal_Medical_Condition(connection);
     private static final Donations donations = new Donations(connection);
     private static final Supplies_Inventory supplies_inventory = new Supplies_Inventory(connection);
     private static final Volunteers volunteers = new Volunteers(connection);
