@@ -80,6 +80,15 @@ public class Supplies_Inventory {
 
     }
 
+    public ResultSet filterByItem(String name ) throws SQLException {
+        String sql = "SELECT * FROM supplies_inventory WHERE item_name = ?";
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, name);
+        return statement.executeQuery();
+
+    }
+
     public ResultSet getTotalStock(String end_date) throws SQLException {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
         LocalDate format_date = LocalDate.parse(end_date, formatter);
