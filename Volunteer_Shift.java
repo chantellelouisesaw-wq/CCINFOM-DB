@@ -85,6 +85,30 @@ public class Volunteer_Shift {
         return statement.executeQuery();
     }
 
+    public boolean update(int S_ID, int V_ID, String branch, String date ){
+
+        String sql = "UPDATE volunteer_shift " +
+                "SET volunteer_ID = ?, branch = ?, date = ? " +
+                "WHERE shift_ID = ?";
+
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+            LocalDate format_date = LocalDate.parse(date, formatter);
+
+            statement.setInt(1, V_ID);
+            statement.setString(2, branch);
+            statement.setDate(3, Date.valueOf(format_date));
+            statement.setInt(4, S_ID);
+            int rowsAffected =  statement.executeUpdate();
+            return rowsAffected == 1;
+        }  catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+
+    }
 
     public static void main() throws SQLException {
         Connection con = null;
