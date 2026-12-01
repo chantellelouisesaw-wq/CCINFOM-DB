@@ -107,4 +107,32 @@ public class Donations {
 
 
     }
+
+    public boolean update(int ID, String item_name, String donor_name, String branch, String donation_type, int amount, String date_received){
+
+        String sql = "UPDATE donations  " +
+                "SET  item_name = ?, donor_name = ?, branch = ?, donation_type = ?, amount = ?, date_received = ? " +
+                "WHERE reference_number = ?";
+
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+            LocalDate format_date = LocalDate.parse(date_received, formatter);
+
+            statement.setString(1, item_name);
+            statement.setString(2, donor_name);
+            statement.setString(3, branch);
+            statement.setString(4, donation_type);
+            statement.setInt(5, amount);
+            statement.setDate(6, Date.valueOf(format_date));
+            statement.setInt(7, ID);
+            int rowsAffected =  statement.executeUpdate();
+            return rowsAffected == 1;
+        }  catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+
+    }
 }
