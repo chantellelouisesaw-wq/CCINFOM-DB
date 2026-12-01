@@ -10,17 +10,6 @@ public class Donations {
         this.connection = connection;
     }
 
-    /*
-    Donation Report
-    List and aggregate (total) quantity of in-kind donations (where the quantity column IS NOT NULL) for a given Year and Month.
-
-    Total amount (aggregated sum) of cash (where the amount column IS NOT NULL) donations  received by each branch of the animal shelter for a given Year and Month.
-
-    Selection criteria: Year and Month, chosen via drop-down prior to report generation.
-
-    Combined tables: Supplies Inventory and Donation, where the reference number for each received in-kind donation is matched and grouped with the reference number found in Supplies Inventory.
-    * */
-
     public ResultSet retrieveDonations() throws SQLException {
         String sql = "SELECT * FROM ";
 
