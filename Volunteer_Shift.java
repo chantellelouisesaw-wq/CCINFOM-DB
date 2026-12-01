@@ -110,51 +110,5 @@ public class Volunteer_Shift {
 
     }
 
-    public static void main() throws SQLException {
-        Connection con = null;
-        String JDBC_URL = "jdbc:mysql://localhost:3306/animal_shelter";
-        String USERNAME = "root";
-        String PASSWORD = "iris1234!";
 
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection(JDBC_URL, USERNAME, PASSWORD);
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-
-
-        Volunteer_Shift thing = new Volunteer_Shift(con);
-        thing.addToVolunteerShift(122, "Manila", "30 12 2026");
-        thing.addToVolunteerShift(124, "Manila", "30 12 2026");
-        thing.addToVolunteerShift(125, "Manila", "30 12 2026");
-        thing.deleteToVolunteerShift(2);
-        ResultSet thing2 = thing.retrieveVolunteerShift();
-        ResultSet thing3 = thing.filterByDate( "30 12 2025", "30 12 2026");
-        ResultSet thing4 = thing.filterByID(1);
-        System.out.println(thing.deleteToVolunteerShift(2));
-
-        while (thing2.next()) {
-            String name = thing2.getString("volunteer_ID");
-            System.out.println("NAME: " + name);
-        }
-
-        while (thing3.next()) {
-            String name = thing3.getString("volunteer_ID");
-            System.out.println("NAME: " + name);
-        }
-
-        System.out.println("PUMARA");
-        while (thing4.next()) {
-            String name = thing4.getString("volunteer_ID");
-            System.out.println("NAME: " + name );
-        }
-
-
-
-
-    }
 }
