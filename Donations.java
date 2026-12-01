@@ -30,19 +30,20 @@ public class Donations {
         }
     }
 
-    public int addToSuppliesInventory(String name, String description,String category, int quantity, String date) throws SQLException {
+    public int addToDonations(String item_name, String donor_name, String branch, String donation_type, int amount, String date_received) throws SQLException {
 
-        String sql = "INSERT INTO supplies_inventory (item_name, description, category, quantity, record_date) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO donations (item_name, donor_name, branch, donation_type, amount , date_received) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
-            LocalDate format_date = LocalDate.parse(date, formatter);
+            LocalDate format_date = LocalDate.parse(date_received, formatter);
 
-            statement.setString(1, name);
-            statement.setString(2, description);
-            statement.setString(3, category);
-            statement.setInt(4, quantity);
-            statement.setDate(5, Date.valueOf(format_date));
+            statement.setString(1, item_name);
+            statement.setString(2, donor_name);
+            statement.setString(3, branch);
+            statement.setString(4, donation_type);
+            statement.setInt(5, amount);
+            statement.setDate(6, Date.valueOf(format_date));
             return statement.executeUpdate();
         }
 
@@ -50,7 +51,7 @@ public class Donations {
 
     public int deleteToSuppliesInventory(int ID) throws SQLException {
 
-        String sql = "DELETE FROM supplies_inventory WHERE item_ID = ?" ;
+        String sql = "DELETE FROM donations WHERE reference_number = ?" ;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, ID);
@@ -59,30 +60,51 @@ public class Donations {
 
     }
 
-    public ResultSet filterByDate(String start_date, String end_date ) throws SQLException {
+    public ResultSet filterByDate(String start_date, String end_date) throws SQLException {
+        String sql = "SELECT * FROM donations WHERE date_received BETWEEN ? AND ?";
 
-        String sql = "SELECT * FROM ? WHERE date BETWEEN ? AND ?";
+        PreparedStatement statement = connection.prepareStatement(sql);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+        LocalDate format_s_date = LocalDate.parse(start_date, formatter);
+        LocalDate format_e_date = LocalDate.parse(end_date, formatter);
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
-            LocalDate format_s_date = LocalDate.parse(start_date, formatter);
-            LocalDate format_e_date = LocalDate.parse(end_date, formatter);
-
-            statement.setString(1, "donations");
-            statement.setDate(2, Date.valueOf(format_s_date));
-            statement.setDate(3, Date.valueOf(format_e_date));
-            return statement.executeQuery(sql);
-        }
+        statement.setDate(1, Date.valueOf(format_s_date));
+        statement.setDate(2, Date.valueOf(format_e_date));
+        return statement.executeQuery();
     }
 
-    public ResultSet filterByItem(int ID ) throws SQLException {
-        String sql = "SELECT * FROM ? WHERE item_ID = ?";
+    public ResultSet filterByItem(int ID) throws SQLException {
+        String sql = "SELECT * FROM donations WHERE reference_number = ?";
 
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, "donations");
-            statement.setInt(2, ID);
-            return statement.executeQuery(sql);
-        }
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, ID);
+        return statement.executeQuery();
+
     }
 
+    public ResultSet filterByItem(String name) throws SQLException {
+        String sql = "SELECT * FROM donations WHERE item_name = ?";
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setString(1, name);
+        return statement.executeQuery();
+
+    }
+
+    public ResultSet getTotalStock(String date) throws SQLException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+        LocalDate format_date = LocalDate.parse(date, formatter);
+
+        String sql =  "SELECT item_name, SUM(amount) AS total " +
+                "FROM donations " +
+                "WHERE date_received <= ? " +
+                "GROUP BY item_name, donation_type ";
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setDate(1, Date.valueOf(format_date));
+
+        return statement.executeQuery();
+
+
+    }
 }
