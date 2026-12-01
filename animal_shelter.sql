@@ -82,12 +82,11 @@ CREATE TABLE `adoptions` (
 DROP TABLE IF EXISTS `donations`;
 CREATE TABLE `donations` (
 	`reference_number` int(12)PRIMARY KEY AUTO_INCREMENT NOT NULL,
-    `item_ID` int(12) NOT NULL,
+    `item_name` varchar(256) NOT NULL,
 	`donor_name` varchar(256) NOT NULL,
     `branch` varchar(256) NOT NULL,
     `donation_type`ENUM('Cash', 'In-kind') DEFAULT 'In-kind',
-    `cash_amount` int(6) NOT NULL,
-    `in_kind_quantity` int(6) NOT NULL,
+    `amount` int(6) NOT NULL,
     `date_received` DATE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
