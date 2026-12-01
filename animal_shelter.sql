@@ -39,11 +39,12 @@ CREATE TABLE `animal_medical_treatment` (
 
 DROP TABLE IF EXISTS `animal_medical_condition`;
 CREATE TABLE `animal_medical_condition` (
+	`animal_ID` int(12) NOT NULL,
 	`medicalcondtion_ID` INT(12) AUTO_INCREMENT PRIMARY KEY NOT NULL,
-    /*`medicalrecord_ID` int(12) NOT NULL,*/
+    `medicalrecord_ID` int(12) NOT NULL,
 	`condition_name` varchar(256) UNIQUE NOT NULL,
     `condition_classification` ENUM('Chronic', 'Acute') DEFAULT 'Acute',
-    /*`condition_state` ENUM('Active', 'Resolved') DEFAULT 'Active',*/
+    `condition_state` ENUM('Active', 'Resolved') DEFAULT 'Active',
     `start_date` DATE NOT NULL,
     `end_date` DATE DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
