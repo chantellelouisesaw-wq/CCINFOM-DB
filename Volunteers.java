@@ -42,4 +42,13 @@ public class Volunteers {
         }
 
     }
+
+    public ResultSet filterByID(int ID) throws SQLException {
+        String sql = "SELECT * FROM volunteers WHERE volunteer_ID = ?";
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        statement.setInt(1, ID);
+        return statement.executeQuery();
+
+    }
 }
