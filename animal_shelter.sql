@@ -42,10 +42,10 @@ CREATE TABLE `animal_medical_treatment` (
 LOCK TABLES `animal_medical_treatment` WRITE;
 
 INSERT INTO `animal_medical_treatment`(animal_ID, medicalcondition_ID, medication_name, date_treatment, treatment_category, treatment_type, status) 
-VALUES 	('3','1', "Rabies Vaccine", '2026-01-31', "Vaccine", "Routine", "Completed"),
-		('1','2', "Wound Cleaning", '2026-02-28' , "Operations", "Emergency", "Pending"),
-		('3','3', "Antifungal Cream", '2026-03-30', "Medication", "Diagnostic", "On-going"),
-		('2','4', "X-ray Examination", '2026-04-30', "Lab Test", "Diagnostic", "Pending");
+VALUES 	( '3', '1', "Rabies", '2026-01-31', "Vaccine", "Routine", "Completed"),
+		('1','1', "Tail Operation", '2026-02-28' , "Operations", "Diagnostic", "Pending"),
+		('3','1', "Food Poisoning", '2026-03-30', "Medication", "Emergency", "On-going"),
+		('2','1', "Yearly Check-up", '2026-04-30', "Lab Test", "Routine", "Pending");
         
 UNLOCK TABLES;
 

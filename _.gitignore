@@ -1,0 +1,8 @@
+# IDE
+.idea/
+
+# Secrets and dependencies
+.env
+node_modules/
+
+.db.properties/

@@ -1,0 +1,538 @@
+<!-- main dashboard for viewing shelter records
+    TODO:
+    - add website icon + animal DB name
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Animal shelter dashboard">
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <style>
+    .bi {
+      vertical-align: -0.125em;
+      fill: currentcolor;
+    }
+    /* status badges */
+    .status-badge { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .status-badge.alive { background: #d1f2dc; color: #12602c; }
+    .status-badge.deceased { background: #e3e3e3; color: #444; }
+    /* add-record dialog */
+    #dlg { border: 1px solid #ccc; border-radius: .75rem; padding: 1.5rem; width: min(640px, 92vw); }
+    #dlg::backdrop { background: rgba(0, 0, 0, .45); }
+    #dlg .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
+    #dlg label { display: block; font-size: .85rem; margin-bottom: .2rem; }
+    #dlg .actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+    @media (max-width: 520px) { #dlg .grid { grid-template-columns: 1fr; } }
+    .error-text { color: #b3261e; min-height: 1.25rem; margin: .5rem 0 0; }
+  </style>
+  <!-- css stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar lg:navbar-expand bg-1" data-bs-theme="dark">
+  <div class="container">
+    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    </button>
+    <dialog class="drawer drawer-end" tabindex="-1" id="navbarSupportedContent" aria-labelledby="navbarSupportedContentLabel">
+      <div class="drawer-header">
+        <h5 class="drawer-title" id="navbarSupportedContentLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+      </div>
+      <div class="drawer-body">
+        <ul class="navbar-nav me-auto mb-2 lg:mb-0">
+          <!-- dashboard navigation button -->
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="dashboard.html">Dashboard</a>
+          </li>
+        </ul>
+        <!-- signed-in user + sign out -->
+        <div class="d-flex align-items-center gap-3">
+          <span class="fg-2" id="who"></span>
+          <button class="btn-outline theme-secondary" type="button" id="logout">Sign out</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</nav>
+
+<!-- dashboard sidebar -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="sidebar border border-end md:col-3 lg:col-2 p-0 bg-1">
+      <dialog class="md:drawer drawer-end bg-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+        <div class="drawer-body md:d-flex flex-column p-0 lg:pt-3 overflow-y-auto">
+          <!-- list of records to be shown -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 fg-2 text-uppercase">
+            <span>View Records</span>
+          </h6>
+          <ul class="nav flex-column" id="sidebarNav">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2 active" aria-current="page" href="dashboard.html" data-target="animals-section">
+                <i class="bi bi-balloon-heart-fill mb-2" aria-hidden="true"></i>Animals
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="volunteers.html" data-target="volunteers-section">
+                <i class="bi bi-people-fill mb-2" aria-hidden="true"></i>Volunteers
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="shifts.html" data-target="shifts-section">
+                <i class="bi bi-calendar-event-fill mb-2" aria-hidden="true"></i>Volunteer Shifts
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="donations.html" data-target="donations-section">
+                <i class="bi bi-cash-coin mb-2" aria-hidden="true"></i>Donations
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="supplies.html" data-target="supplies-section">
+                <i class="bi bi-box-seam-fill mb-2" aria-hidden="true"></i>Supplies
+              </a>
+            </li>
+          </ul>
+
+          <!-- generating reports -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 fg-2 text-uppercase">
+            <span>Generate Reports</span>
+            <a class="theme-secondary" href="#" aria-label="Add a new report">
+              <i class="bi bi-plus" aria-hidden="true"></i>
+            </a>
+          </h6>
+          <ul class="nav flex-column mb-auto">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="#"><i class="bi bi-calendar-event-fill mb-2" aria-hidden="true"></i>Current month</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="#"><i class="bi bi-calendar-event-fill mb-2" aria-hidden="true"></i>Last quarter</a>
+            </li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+
+    <!-- dashboard view -->
+    <main class="md:col-9 sm:ms-auto lg:col-10 md:px-7 pt-4">
+      <div class="d-flex justify-content-between flex-wrap md:flex-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Animals</h1>
+        <div class="btn-toolbar mb-2 md:mb-0">
+          <button type="button" class="theme-primary d-inline-flex align-items-center gap-2" id="addBtn">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Add animal</span>
+          </button>
+        </div>
+      </div>
+    <!-- dashboard view (the same layout is reused for every sidebar tab) -->
+    <main class="md:col-9 sm:ms-auto lg:col-10 md:px-7 pt-4">
+      <div class="d-flex justify-content-between flex-wrap md:flex-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2" id="viewTitle">Animals</h1>
+        <div class="btn-toolbar mb-2 md:mb-0">
+          <button type="button" class="theme-primary d-inline-flex align-items-center gap-2" id="addBtn">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span id="addLabel">Add animal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- filters: search + dropdowns (built per tab) -->
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-3" id="filters"></div>
+
+      <p class="error-text" id="pageError" role="alert"></p>
+
+      <!-- display table record (built per tab) -->
+      <div class="table-responsive small">
+        <table class="table table-striped table-sm">
+          <thead id="tableHead"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="p-3 text-center fg-2" id="empty" hidden>No records match. Add one or clear the filters.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- add record dialog (fields built per tab) -->
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 class="h4 mb-3" id="formTitle">Add record</h2>
+    <div class="grid" id="formFields"></div>
+    <p class="error-text" id="formError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn-outline theme-secondary" id="cancel">Cancel</button>
+      <button type="submit" class="theme-primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="container">
+  <!-- website footer -->
+  <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+    <p class="md:col-4 mb-0 fg-2">&copy; 2026 Company, Inc</p>
+  </footer>
+</div>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+<script src="main.js"></script>
+<script>
+  /* ------------------------------------------------------------------
+     Each sidebar tab is described here. To add a tab, add an entry to
+     VIEWS and a sidebar link with the same data-view / #hash.
+
+     columns: what the table shows   (type: 'date' | 'badge' optional)
+     fields:  what the Add form asks (type: text | number | date | select)
+              select options come from `options` or a `lookup` endpoint
+     filters: dropdowns above the table (options are taken from the data
+              when not listed)
+  ------------------------------------------------------------------ */
+  const VIEWS = {
+    animals: {
+      title: 'Animals', singular: 'animal', url: '/api/animals', idKey: 'animal_ID',
+      nameOf: r => r.name,
+      search: { label: 'Search by name, species, or breed', placeholder: 'e.g. turtle', keys: ['name', 'species', 'breed'] },
+      filters: [
+        { key: 'branch', label: 'Branch', all: 'All branches' },
+        { key: 'status', label: 'Status', all: 'All', options: ['Alive', 'Deceased'] }
+      ],
+      columns: [
+        { key: 'animal_ID', label: 'ID' }, { key: 'name', label: 'Name' },
+        { key: 'species', label: 'Species' }, { key: 'breed', label: 'Breed' },
+        { key: 'age', label: 'Age' }, { key: 'branch', label: 'Branch' },
+        { key: 'date_registry', label: 'Registered', type: 'date' },
+        { key: 'status', label: 'Status', type: 'badge' }
+      ],
+      fields: [
+        { key: 'name', label: 'Name *', required: true },
+        { key: 'species', label: 'Species' },
+        { key: 'breed', label: 'Breed' },
+        { key: 'age', label: 'Age', type: 'number', min: 0, max: 999 },
+        { key: 'branch', label: 'Branch *', required: true },
+        { key: 'date_registry', label: 'Registry date *', type: 'date', required: true },
+        { key: 'status', label: 'Status', type: 'select', options: ['Alive', 'Deceased'] },
+        { key: 'diet', label: 'Diet' },
+        { key: 'skin_color', label: 'Skin color' },
+        { key: 'eye_color', label: 'Eye color' }
+      ]
+    },
+
+    donations: {
+      title: 'Donations', singular: 'donation', url: '/api/donations', idKey: 'reference_number',
+      nameOf: r => 'donation #' + r.reference_number + ' from ' + r.donor_name,
+      search: { label: 'Search by donor or item', placeholder: 'e.g. dog food', keys: ['donor_name', 'item_name'] },
+      filters: [
+        { key: 'branch', label: 'Branch', all: 'All branches' },
+        { key: 'donation_type', label: 'Type', all: 'All', options: ['Cash', 'In-kind'] }
+      ],
+      columns: [
+        { key: 'reference_number', label: 'Ref #' }, { key: 'donor_name', label: 'Donor' },
+        { key: 'item_name', label: 'Item' }, { key: 'donation_type', label: 'Type' },
+        { key: 'cash_amount', label: 'Cash amount' }, { key: 'in_kind_quantity', label: 'In-kind qty' },
+        { key: 'branch', label: 'Branch' },
+        { key: 'date_received', label: 'Received', type: 'date' }
+      ],
+      fields: [
+        { key: 'donor_name', label: 'Donor name *', required: true },
+        { key: 'item_ID', label: 'Item *', type: 'select', required: true,
+          lookup: { url: '/api/supplies', value: 'item_ID', label: 'item_name' } },
+        { key: 'donation_type', label: 'Donation type', type: 'select', options: ['Cash', 'In-kind'] },
+        { key: 'branch', label: 'Branch *', required: true },
+        { key: 'cash_amount', label: 'Cash amount', type: 'number', min: 0, value: 0 },
+        { key: 'in_kind_quantity', label: 'In-kind quantity', type: 'number', min: 0, value: 0 },
+        { key: 'date_received', label: 'Date received *', type: 'date', required: true }
+      ],
+      // cash donations have no quantity, in-kind donations have no cash amount
+      onForm: () => {
+        const type = $('f_donation_type').value;
+        const cash = $('f_cash_amount'), qty = $('f_in_kind_quantity');
+        cash.disabled = type === 'In-kind';
+        qty.disabled = type === 'Cash';
+        if (cash.disabled) cash.value = 0;
+        if (qty.disabled) qty.value = 0;
+      }
+    },
+
+    supplies: {
+      title: 'Supplies Inventory', singular: 'item', url: '/api/supplies', idKey: 'item_ID',
+      nameOf: r => r.item_name,
+      search: { label: 'Search by item name', placeholder: 'e.g. vaccine', keys: ['item_name'] },
+      filters: [
+        { key: 'category', label: 'Category', all: 'All', options: ['Medicine', 'Food', 'Cash'] },
+        { key: 'description', label: 'Description', all: 'All', options: ['Usage', 'Restock'] }
+      ],
+      columns: [
+        { key: 'item_ID', label: 'ID' }, { key: 'item_name', label: 'Item' },
+        { key: 'category', label: 'Category' }, { key: 'description', label: 'Description' },
+        { key: 'quantity', label: 'Quantity' },
+        { key: 'record_date', label: 'Recorded', type: 'date' }
+      ],
+      fields: [
+        { key: 'item_name', label: 'Item name *', required: true },
+        { key: 'category', label: 'Category', type: 'select', options: ['Medicine', 'Food', 'Cash'] },
+        { key: 'description', label: 'Description', type: 'select', options: ['Usage', 'Restock'] },
+        { key: 'quantity', label: 'Quantity *', type: 'number', min: 0, required: true },
+        { key: 'record_date', label: 'Record date *', type: 'date', required: true }
+      ]
+    },
+
+    volunteers: {
+      title: 'Volunteers', singular: 'volunteer', url: '/api/volunteers', idKey: 'volunteer_ID',
+      nameOf: r => r.volunteer_name + ' (and their shifts)',
+      search: { label: 'Search by name or role', placeholder: 'e.g. dog walker', keys: ['volunteer_name', 'role'] },
+      filters: [
+        { key: 'role', label: 'Role', all: 'All roles' }
+      ],
+      columns: [
+        { key: 'volunteer_ID', label: 'ID' }, { key: 'volunteer_name', label: 'Name' },
+        { key: 'role', label: 'Role' }
+      ],
+      fields: [
+        { key: 'volunteer_name', label: 'Name *', required: true },
+        { key: 'role', label: 'Role *', required: true }
+      ]
+    },
+
+    shifts: {
+      title: 'Volunteer Shifts', singular: 'shift', url: '/api/shifts', idKey: 'shift_ID',
+      nameOf: r => 'the shift of ' + r.volunteer_name + ' on ' + String(r.date).slice(0, 10),
+      search: { label: 'Search by volunteer or branch', placeholder: 'e.g. Manila', keys: ['volunteer_name', 'branch'] },
+      filters: [
+        { key: 'branch', label: 'Branch', all: 'All branches' }
+      ],
+      columns: [
+        { key: 'shift_ID', label: 'ID' }, { key: 'volunteer_name', label: 'Volunteer' },
+        { key: 'branch', label: 'Branch' }, { key: 'date', label: 'Date', type: 'date' }
+      ],
+      fields: [
+        { key: 'volunteer_ID', label: 'Volunteer *', type: 'select', required: true,
+          lookup: { url: '/api/volunteers', value: 'volunteer_ID', label: 'volunteer_name' } },
+        { key: 'branch', label: 'Branch *', required: true },
+        { key: 'date', label: 'Date *', type: 'date', required: true }
+      ]
+    }
+  };
+
+  let current = 'animals';
+  let data = [];
+  const $ = id => document.getElementById(id);
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  // Escape text before putting it in HTML
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function api(url, options) {
+    const res = await fetch(url, options);
+    if (res.status === 401) { window.location.href = 'login.html'; throw new Error('Not logged in'); }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  /* ---------- switching tabs ---------- */
+  async function showView(key) {
+    const v = VIEWS[key];
+    current = key;
+    data = [];
+
+    document.querySelectorAll('[data-view]').forEach(a => {
+      const on = a.dataset.view === key;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+
+    $('viewTitle').textContent = v.title;
+    document.title = v.title + ' – Dashboard';
+    $('addLabel').textContent = 'Add ' + v.singular;
+    $('pageError').textContent = '';
+    buildToolbar(v);
+    buildTableHead(v);
+    render();
+    await loadData();
+  }
+
+  function route() {
+    const key = location.hash.slice(1);
+    showView(VIEWS[key] ? key : 'animals');
+  }
+
+  /* ---------- filters ---------- */
+  function buildToolbar(v) {
+    $('filters').innerHTML =
+            `<div class="flex-grow-1" style="min-width: 220px;">
+             <label for="search" class="form-label">${esc(v.search.label)}</label>
+             <input id="search" class="form-control" type="search" placeholder="${esc(v.search.placeholder)}">
+           </div>` +
+            v.filters.map((f, i) =>
+                    `<div>
+               <label for="filter_${i}" class="form-label">${esc(f.label)}</label>
+               <select id="filter_${i}" class="form-select">
+                 <option value="">${esc(f.all)}</option>
+                 ${(f.options || []).map(o => `<option>${esc(o)}</option>`).join('')}
+               </select>
+             </div>`).join('');
+  }
+
+  // filters without a fixed option list (e.g. Branch) are filled from the loaded rows
+  function fillFilterOptions() {
+    VIEWS[current].filters.forEach((f, i) => {
+      if (f.options) return;
+      const select = $('filter_' + i);
+      const keep = select.value;
+      const values = [...new Set(data.map(r => r[f.key]).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">${esc(f.all)}</option>` +
+              values.map(x => `<option>${esc(x)}</option>`).join('');
+      select.value = keep;
+    });
+  }
+
+  $('filters').addEventListener('input', render);
+
+  /* ---------- table ---------- */
+  function buildTableHead(v) {
+    $('tableHead').innerHTML = '<tr>' +
+            v.columns.map(c => `<th scope="col">${esc(c.label)}</th>`).join('') +
+            '<th scope="col"><span class="visually-hidden">Actions</span></th></tr>';
+  }
+
+  function cell(col, row) {
+    const value = row[col.key];
+    if (col.type === 'date') return esc(String(value ?? '').slice(0, 10));
+    if (col.type === 'badge') {
+      return `<span class="status-badge ${value === 'Alive' ? 'alive' : 'deceased'}">${esc(value)}</span>`;
+    }
+    return esc(value);
+  }
+
+  function render() {
+    const v = VIEWS[current];
+    const searchBox = $('search');
+    if (!searchBox) return;
+    const q = searchBox.value.trim().toLowerCase();
+
+    const shown = data.filter(r =>
+            (!q || v.search.keys.some(k => String(r[k] ?? '').toLowerCase().includes(q))) &&
+            v.filters.every((f, i) => !$('filter_' + i).value || String(r[f.key]) === $('filter_' + i).value));
+
+    $('rows').innerHTML = shown.map(r => '<tr>' +
+            v.columns.map(c => `<td>${cell(c, r)}</td>`).join('') +
+            `<td><button type="button" class="btn-outline theme-danger btn-sm" data-del="${esc(r[v.idKey])}">Delete</button></td>` +
+            '</tr>').join('');
+    $('empty').hidden = shown.length > 0;
+  }
+
+  async function loadData() {
+    const key = current;
+    try {
+      const rows = await api(VIEWS[key].url);
+      if (key !== current) return; // user already switched tab
+      data = rows;
+      fillFilterOptions();
+      render();
+      $('pageError').textContent = '';
+    } catch (e) {
+      if (key === current) $('pageError').textContent = e.message;
+    }
+  }
+
+  /* ---------- delete ---------- */
+  $('rows').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    const v = VIEWS[current];
+    const row = data.find(r => String(r[v.idKey]) === btn.dataset.del);
+    if (!confirm(`Delete ${row ? v.nameOf(row) : 'this record'}? This cannot be undone.`)) return;
+    try {
+      await api(v.url + '/' + encodeURIComponent(btn.dataset.del), { method: 'DELETE' });
+      await loadData();
+    } catch (err) { $('pageError').textContent = err.message; }
+  });
+
+  /* ---------- add dialog ---------- */
+  function fieldHtml(f, lookupRows) {
+    const id = 'f_' + f.key;
+    const req = f.required ? ' required' : '';
+    let input;
+    if (f.type === 'select') {
+      let options;
+      if (f.lookup) {
+        options = lookupRows.length
+                ? lookupRows.map(r => `<option value="${esc(r[f.lookup.value])}">${esc(r[f.lookup.label])}</option>`).join('')
+                : '<option value="">(none yet – add one first)</option>';
+      } else {
+        options = f.options.map(o => `<option>${esc(o)}</option>`).join('');
+      }
+      input = `<select class="form-select" id="${id}"${req}>${options}</select>`;
+    } else if (f.type === 'number') {
+      input = `<input class="form-control" id="${id}" type="number"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''}${f.value !== undefined ? ` value="${f.value}"` : ''}${req}>`;
+    } else if (f.type === 'date') {
+      input = `<input class="form-control" id="${id}" type="date" value="${today()}"${req}>`;
+    } else {
+      input = `<input class="form-control" id="${id}"${req}>`;
+    }
+    return `<div><label for="${id}">${esc(f.label)}</label>${input}</div>`;
+  }
+
+  $('addBtn').addEventListener('click', async () => {
+    const v = VIEWS[current];
+    $('formError').textContent = '';
+    $('pageError').textContent = '';
+
+    // dropdowns that list rows from another table (e.g. volunteers, supplies)
+    const lookups = {};
+    try {
+      for (const f of v.fields) if (f.lookup) lookups[f.key] = await api(f.lookup.url);
+    } catch (err) { $('pageError').textContent = err.message; return; }
+
+    $('formTitle').textContent = 'Add ' + v.singular;
+    $('formFields').innerHTML = v.fields.map(f => fieldHtml(f, lookups[f.key])).join('');
+    if (v.onForm) v.onForm();
+    $('dlg').showModal();
+  });
+
+  $('formFields').addEventListener('input', () => {
+    const v = VIEWS[current];
+    if (v.onForm) v.onForm();
+  });
+
+  $('cancel').addEventListener('click', () => $('dlg').close());
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = VIEWS[current];
+    const body = {};
+    v.fields.forEach(f => { body[f.key] = $('f_' + f.key).value.trim(); });
+    try {
+      await api(v.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      $('dlg').close();
+      await loadData();
+    } catch (err) { $('formError').textContent = err.message; }
+  });
+
+  $('logout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'login.html';
+  });
+
+  /* ---------- start ---------- */
+  async function init() {
+    try {
+      const me = await api('/api/me');
+      $('who').textContent = 'Signed in as ' + me.username;
+    } catch (e) { $('pageError').textContent = e.message; }
+    route();
+  }
+
+  window.addEventListener('hashchange', route);
+  init();
+</script>
+</body>
+</html>

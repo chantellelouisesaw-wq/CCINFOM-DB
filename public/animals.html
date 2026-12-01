@@ -1,0 +1,376 @@
+<!-- main dashboard for viewing animal records
+    TODO:
+    - add website icon + animal DB name
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Animal shelter dashboard">
+  <title>animals</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <style>
+    .bi {
+      vertical-align: -0.125em;
+      fill: currentcolor;
+    }
+    /* status badges */
+    .status-badge { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .status-badge.alive { background: #d1f2dc; color: #12602c; }
+    .status-badge.deceased { background: #e3e3e3; color: #444; }
+    /* add-animal dialog */
+    #dlg { border: 1px solid #ccc; border-radius: .75rem; padding: 1.5rem; width: min(640px, 92vw); }
+    #dlg::backdrop { background: rgba(0, 0, 0, .45); }
+    #dlg .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; }
+    #dlg label { display: block; font-size: .85rem; margin-bottom: .2rem; }
+    #dlg .actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+    @media (max-width: 520px) { #dlg .grid { grid-template-columns: 1fr; } }
+    .error-text { color: #b3261e; min-height: 1.25rem; margin: .5rem 0 0; }
+  </style>
+  <!-- css stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar lg:navbar-expand bg-1" data-bs-theme="dark">
+  <div class="container">
+    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    </button>
+    <dialog class="drawer drawer-end" tabindex="-1" id="navbarSupportedContent" aria-labelledby="navbarSupportedContentLabel">
+      <div class="drawer-header">
+        <h5 class="drawer-title" id="navbarSupportedContentLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+      </div>
+      <div class="drawer-body">
+        <ul class="navbar-nav me-auto mb-2 lg:mb-0">
+        </ul>
+        <!-- signed-in user + sign out -->
+        <div class="d-flex align-items-center gap-3">
+          <span class="fg-2" id="who"></span>
+          <button class="btn-outline theme-secondary" type="button" id="logout">Sign out</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</nav>
+
+
+<!-- dashboard sidebar -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="sidebar border border-end md:col-3 lg:col-2 p-0 bg-1">
+      <dialog class="md:drawer drawer-end bg-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+        <div class="drawer-body md:d-flex flex-column p-0 lg:pt-3 overflow-y-auto">
+          <!-- list of records to be shown -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 fg-2 text-uppercase">
+            <span>View Records</span>
+          </h6>
+          <ul class="nav flex-column" id="sidebarNav">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2 active" aria-current="page" href="animals.html"><i class="bi bi-balloon-heart-fill mb-2" aria-hidden="true"></i>Animals</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="adoptions.html"><i class="bi bi-house-heart-fill mb-2" aria-hidden="true"></i>Adoptions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="treatments.html"><i class="bi bi-bandaid-fill mb-2" aria-hidden="true"></i>Medical Treatments</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="medical_conditions.html"><i class="bi bi-heart-pulse-fill mb-2" aria-hidden="true"></i>Medical Conditions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="volunteers.html"><i class="bi bi-people-fill mb-2" aria-hidden="true"></i>Volunteers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="shifts.html"><i class="bi bi-calendar-event-fill mb-2" aria-hidden="true"></i>Volunteer Shifts</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="donations.html"><i class="bi bi-cash-coin mb-2" aria-hidden="true"></i>Donations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="supplies.html"><i class="bi bi-box-seam-fill mb-2" aria-hidden="true"></i>Supplies</a>
+            </li>
+          </ul>
+
+          <!-- generating reports -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 fg-2 text-uppercase">
+            <span>Generate Reports</span>
+          </h6>
+          <ul class="nav flex-column mb-auto">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_animals.html"><i class="bi bi-clipboard2-pulse-fill mb-2" aria-hidden="true"></i>Animal Reports</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_animal_rescue.html"><i class="bi bi-life-preserver mb-2" aria-hidden="true"></i>Animal Rescue</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_branch_treatment.html"><i class="bi bi-heart-pulse-fill mb-2" aria-hidden="true"></i>Branch Treatment</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_donations.html"><i class="bi bi-cash-stack mb-2" aria-hidden="true"></i>Donations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_supplies.html"><i class="bi bi-boxes mb-2" aria-hidden="true"></i>Supply Tracking</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_volunteers.html"><i class="bi bi-people mb-2" aria-hidden="true"></i>Volunteers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_adoptions.html"><i class="bi bi-house-heart-fill mb-2" aria-hidden="true"></i>Monthly Adoptions</a>
+            </li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+
+    <!-- dashboard view -->
+    <main class="md:col-9 sm:ms-auto lg:col-10 md:px-7 pt-4">
+      <div class="d-flex justify-content-between flex-wrap md:flex-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Animals</h1>
+        <div class="btn-toolbar mb-2 md:mb-0">
+          <button type="button" class="theme-primary d-inline-flex align-items-center gap-2" id="addBtn">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Add animal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- filters: search, branch, status -->
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div class="flex-grow-1" style="min-width: 220px;">
+          <label for="search" class="form-label">Search by name, species, or breed</label>
+          <input id="search" class="form-control" type="search" placeholder="e.g. turtle">
+        </div>
+        <div>
+          <label for="branchFilter" class="form-label">Branch</label>
+          <select id="branchFilter" class="form-select"><option value="">All branches</option></select>
+        </div>
+        <div>
+          <label for="statusFilter" class="form-label">Status</label>
+          <select id="statusFilter" class="form-select">
+            <option value="">All</option>
+            <option>Alive</option>
+            <option>Deceased</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="error-text" id="pageError" role="alert"></p>
+
+      <!-- display table record -->
+      <div class="table-responsive small">
+        <table class="table table-striped table-sm">
+          <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Species</th>
+            <th scope="col">Breed</th>
+            <th scope="col">Age</th>
+            <th scope="col">Branch</th>
+            <th scope="col">Registered</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="p-3 text-center fg-2" id="empty" hidden>No animals match. Add one or clear the filters.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- add animal dialog -->
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 class="h4 mb-3" id="dlgTitle">Add animal</h2>
+    <div class="grid">
+      <div><label for="f_name">Name *</label><input class="form-control" id="f_name" required></div>
+      <div><label for="f_species">Species</label><input class="form-control" id="f_species"></div>
+      <div><label for="f_breed">Breed</label><input class="form-control" id="f_breed"></div>
+      <div><label for="f_age">Age</label><input class="form-control" id="f_age" type="number" min="0" max="999"></div>
+      <div><label for="f_branch">Branch *</label><input class="form-control" id="f_branch" required></div>
+      <div><label for="f_date">Registry date *</label><input class="form-control" id="f_date" type="date" required></div>
+      <div>
+        <label for="f_status">Status</label>
+        <select class="form-select" id="f_status"><option>Alive</option><option>Deceased</option></select>
+      </div>
+      <div><label for="f_diet">Diet</label><input class="form-control" id="f_diet"></div>
+      <div><label for="f_skin">Skin color</label><input class="form-control" id="f_skin"></div>
+      <div><label for="f_eye">Eye color</label><input class="form-control" id="f_eye"></div>
+    </div>
+    <p class="error-text" id="formError" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="btn-outline theme-secondary" id="cancel">Cancel</button>
+      <button type="submit" class="theme-primary">Save animal</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="container">
+  <!-- website footer -->
+  <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+    <p class="md:col-4 mb-0 fg-2">&copy; 2026 Company, Inc</p>
+  </footer>
+</div>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+<script src="main.js"></script>
+<script>
+
+  const EDIT = { noun: 'animal', key: 'animal_ID', list: () => animals, fields: {
+      f_name:'name', f_species:'species', f_breed:'breed', f_age:'age', f_branch:'branch',
+      f_date:'date_registry', f_status:'status', f_diet:'diet', f_skin:'skin_color', f_eye:'eye_color' } };
+
+  let animals = [];
+  const $ = id => document.getElementById(id);
+
+  // Escape text before putting it in HTML
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function api(url, options) {
+    const res = await fetch(url, options);
+    if (res.status === 401) { window.location.href = 'login.html'; throw new Error('Not logged in'); }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  async function load() {
+    try {
+      const me = await api('/api/me');
+      $('who').textContent = 'Signed in as ' + me.username;
+      animals = await api('/api/animals');
+      fillBranches();
+      render();
+      $('pageError').textContent = '';
+    } catch (e) {
+      $('pageError').textContent = e.message;
+    }
+  }
+
+  // ---------- edit support ----------
+  let editingId = null;
+  const editUrl = base => editingId == null ? base : base + '/' + encodeURIComponent(editingId);
+  const editMethod = () => editingId == null ? 'POST' : 'PUT';
+
+  // switches the dialog between "Add" and "Edit"
+  function setMode(id) {
+    editingId = id;
+    const adding = id == null;
+    $('dlgTitle').textContent = (adding ? 'Add ' : 'Edit ') + EDIT.noun;
+    document.querySelector('#form [type=submit]').textContent = (adding ? 'Save ' : 'Update ') + EDIT.noun;
+    (EDIT.lock || []).forEach(f => $(f).disabled = !adding);
+  }
+
+  $('rows').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-edit]');
+    if (!btn) return;
+    const list = EDIT.list ? EDIT.list() : records;
+    const r = list.find(x => String(x[EDIT.key]) === btn.dataset.edit);
+    if (!r) return;
+    $('form').reset();
+    $('formError').textContent = '';
+    try { if (EDIT.prepare) await EDIT.prepare(); }
+    catch (err) { $('pageError').textContent = err.message; return; }
+    setMode(btn.dataset.edit);
+    for (const [inputId, key] of Object.entries(EDIT.fields)) {
+      const v = r[key] ?? '';
+      $(inputId).value = $(inputId).type === 'date' ? String(v).slice(0, 10) : v;
+    }
+    if (EDIT.after) EDIT.after(r);
+    $('dlg').showModal();
+  });
+
+  function fillBranches() {
+    const current = $('branchFilter').value;
+    const branches = [...new Set(animals.map(a => a.branch))].sort();
+    $('branchFilter').innerHTML = '<option value="">All branches</option>' +
+            branches.map(b => `<option>${esc(b)}</option>`).join('');
+    $('branchFilter').value = current;
+  }
+
+  function render() {
+    const q = $('search').value.trim().toLowerCase();
+    const branch = $('branchFilter').value;
+    const status = $('statusFilter').value;
+
+    const shown = animals.filter(a =>
+            (!q || [a.name, a.species, a.breed].some(v => (v || '').toLowerCase().includes(q))) &&
+            (!branch || a.branch === branch) &&
+            (!status || a.status === status));
+
+    $('rows').innerHTML = shown.map(a => `
+          <tr>
+            <td>${a.animal_ID}</td>
+            <td>${esc(a.name)}</td>
+            <td>${esc(a.species)}</td>
+            <td>${esc(a.breed)}</td>
+            <td>${a.age ?? ''}</td>
+            <td>${esc(a.branch)}</td>
+            <td>${esc(String(a.date_registry ?? '').slice(0, 10))}</td>
+            <td><span class="status-badge ${a.status === 'Alive' ? 'alive' : 'deceased'}">${esc(a.status)}</span></td>
+            <td><button type="button" class="btn-outline theme-secondary btn-sm" data-edit="${a.animal_ID}">Edit</button> <button type="button" class="btn-outline theme-danger btn-sm" data-del="${a.animal_ID}" data-name="${esc(a.name)}">Delete</button></td>
+          </tr>`).join('');
+    $('empty').hidden = shown.length > 0;
+  }
+
+  ['search', 'branchFilter', 'statusFilter'].forEach(id => $(id).addEventListener('input', render));
+
+  $('rows').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-del]');
+    if (!btn) return;
+    if (!confirm(`Delete ${btn.dataset.name}? This cannot be undone.`)) return;
+    try {
+      await api('/api/animals/' + btn.dataset.del, { method: 'DELETE' });
+      await load();
+    } catch (err) { $('pageError').textContent = err.message; }
+  });
+
+  // Add animal dialog
+  $('addBtn').addEventListener('click', () => {
+    setMode(null);
+    $('form').reset();
+    $('f_date').value = new Date().toISOString().slice(0, 10);
+    $('formError').textContent = '';
+    $('dlg').showModal();
+  });
+  $('cancel').addEventListener('click', () => $('dlg').close());
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try {
+      await api(editUrl('/api/animals'), {
+        method: editMethod(),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: $('f_name').value.trim(),
+          species: $('f_species').value.trim(),
+          breed: $('f_breed').value.trim(),
+          age: $('f_age').value,
+          branch: $('f_branch').value.trim(),
+          date_registry: $('f_date').value,
+          status: $('f_status').value,
+          diet: $('f_diet').value.trim(),
+          skin_color: $('f_skin').value.trim(),
+          eye_color: $('f_eye').value.trim()
+        })
+      });
+      $('dlg').close();
+      await load();
+    } catch (err) { $('formError').textContent = err.message; }
+  });
+
+  $('logout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'login.html';
+  });
+
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Animal shelter dashboard">
+  <title>Supply Tracking Report</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <!-- css stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="navbar lg:navbar-expand bg-1" data-bs-theme="dark">
+  <div class="container">
+    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    </button>
+    <dialog class="drawer drawer-end" tabindex="-1" id="navbarSupportedContent" aria-labelledby="navbarSupportedContentLabel">
+      <div class="drawer-header">
+        <h5 class="drawer-title" id="navbarSupportedContentLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+      </div>
+      <div class="drawer-body">
+        <ul class="navbar-nav me-auto mb-2 lg:mb-0">
+        </ul>
+        <!-- signed-in user + sign out -->
+        <div class="d-flex align-items-center gap-3">
+          <span class="fg-2" id="who"></span>
+          <button class="btn-outline theme-secondary" type="button" id="logout">Sign out</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</nav>
+
+<!-- dashboard sidebar -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="sidebar border border-end md:col-3 lg:col-2 p-0 bg-1">
+      <dialog class="md:drawer drawer-end bg-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+        <div class="drawer-body md:d-flex flex-column p-0 lg:pt-3 overflow-y-auto">
+          <!-- list of records to be shown -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-2 mb-1 fg-2 text-uppercase">
+            <span>View Records</span>
+          </h6>
+          <ul class="nav flex-column" id="sidebarNav">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="animals.html"><i class="bi bi-balloon-heart-fill mb-2" aria-hidden="true"></i>Animals</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="adoptions.html"><i class="bi bi-house-heart-fill mb-2" aria-hidden="true"></i>Adoptions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="treatments.html"><i class="bi bi-bandaid-fill mb-2" aria-hidden="true"></i>Medical Treatments</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="medical_conditions.html"><i class="bi bi-heart-pulse-fill mb-2" aria-hidden="true"></i>Medical Conditions</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="volunteers.html"><i class="bi bi-people-fill mb-2" aria-hidden="true"></i>Volunteers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="shifts.html"><i class="bi bi-calendar-event-fill mb-2" aria-hidden="true"></i>Volunteer Shifts</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="donations.html"><i class="bi bi-cash-coin mb-2" aria-hidden="true"></i>Donations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="supplies.html"><i class="bi bi-box-seam-fill mb-2" aria-hidden="true"></i>Supplies</a>
+            </li>
+          </ul>
+
+          <!-- generating reports -->
+          <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 fg-2 text-uppercase">
+            <span>Generate Reports</span>
+          </h6>
+          <ul class="nav flex-column mb-auto">
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_animals.html"><i class="bi bi-clipboard2-pulse-fill mb-2" aria-hidden="true"></i>Animal Reports</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_animal_rescue.html"><i class="bi bi-life-preserver mb-2" aria-hidden="true"></i>Animal Rescue</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_branch_treatment.html"><i class="bi bi-heart-pulse-fill mb-2" aria-hidden="true"></i>Branch Treatment</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_donations.html"><i class="bi bi-cash-stack mb-2" aria-hidden="true"></i>Donations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2 active" aria-current="page" href="report_supplies.html"><i class="bi bi-boxes mb-2" aria-hidden="true"></i>Supply Tracking</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_volunteers.html"><i class="bi bi-people mb-2" aria-hidden="true"></i>Volunteers</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link d-flex align-items-center gap-2" href="report_adoptions.html"><i class="bi bi-house-heart-fill mb-2" aria-hidden="true"></i>Monthly Adoptions</a>
+            </li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+
+    <!-- dashboard view -->
+    <main class="md:col-9 sm:ms-auto lg:col-10 md:px-7 pt-4">
+      <div class="d-flex justify-content-between flex-wrap md:flex-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Supply Tracking Report</h1>
+      </div>
+
+      <!-- report selection criteria -->
+      <form id="form" class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div><label for="year" class="form-label">Year</label><select id="year" class="form-select"></select></div>
+        <div><label for="month" class="form-label">Month</label><select id="month" class="form-select"></select></div>
+        <div><label for="category" class="form-label">Category</label><select id="category" class="form-select"><option value="">All categories</option><option>Medicine</option><option>Food</option><option>Cash</option></select></div>
+        <div><label for="item" class="form-label">Item name</label><select id="item" class="form-select"></select></div>
+        <button type="submit" class="theme-primary">Generate report</button>
+      </form>
+
+      <div class="alert theme-danger" id="pageError" role="alert" hidden></div>
+
+      <!-- report output -->
+      <div id="results"></div>
+    </main>
+  </div>
+</div>
+
+<div class="container">
+  <!-- website footer -->
+  <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+    <p class="md:col-4 mb-0 fg-2">&copy; 2026 Company, Inc</p>
+  </footer>
+</div>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+<script src="main.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+
+  // Escape text before putting it in HTML
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function api(url, options) {
+    const res = await fetch(url, options);
+    if (res.status === 401) { window.location.href = 'login.html'; throw new Error('Not logged in'); }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                  'August', 'September', 'October', 'November', 'December'];
+  const dateOnly = v => String(v ?? '').slice(0, 10);
+
+  function showError(msg) {
+    $('pageError').textContent = msg;
+    $('pageError').hidden = !msg;
+  }
+
+  // cols: [key, heading, optional formatter(value, row)]
+  function tableHtml(rows, cols, emptyMsg) {
+    if (!rows.length) return `<p class="fg-2">${esc(emptyMsg)}</p>`;
+    return `<div class="table-responsive small"><table class="table table-striped table-sm">
+        <thead><tr>${cols.map(c => `<th scope="col">${esc(c[1])}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${cols.map(c =>
+            `<td>${esc(c[2] ? c[2](r[c[0]], r) : r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>`;
+  }
+
+  const section = (title, body) => `<h2 class="h5 mt-4">${esc(title)}</h2>${body}`;
+
+  function fillSelect(id, values, allLabel) {
+    const uniq = [...new Set(values.filter(Boolean))].sort();
+    $(id).innerHTML = (allLabel === null ? '' : `<option value="">${esc(allLabel)}</option>`) +
+            uniq.map(v => `<option>${esc(v)}</option>`).join('');
+  }
+
+  function fillYears(id) {
+    const now = new Date().getFullYear();
+    $(id).innerHTML = Array.from({ length: 11 }, (_, i) => `<option>${now - i}</option>`).join('');
+  }
+
+  function fillMonths(id, allLabel) {
+    $(id).innerHTML = (allLabel ? `<option value="">${esc(allLabel)}</option>` : '') +
+            MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+    if (!allLabel) $(id).value = new Date().getMonth() + 1;
+  }
+
+  async function showUser() {
+    try {
+      const me = await api('/api/me');
+      $('who').textContent = 'Signed in as ' + me.username;
+    } catch (e) { showError(e.message); }
+  }
+
+  $('logout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = 'login.html';
+  });
+
+
+  fillYears('year');
+  fillMonths('month', null);
+
+  async function loadItems() {
+    try {
+      const rows = await api('/api/supplies');
+      fillSelect('item', rows.map(r => r.item_name), 'All items');
+    } catch (err) { showError(err.message); }
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    showError('');
+    try {
+      const rows = await api('/api/reports/supplies?year=' + $('year').value + '&month=' + $('month').value +
+                             '&category=' + encodeURIComponent($('category').value) +
+                             '&item=' + encodeURIComponent($('item').value));
+      $('results').innerHTML =
+        section('Total stock up to end of ' + MONTHS[$('month').value - 1] + ' ' + $('year').value, tableHtml(rows, [
+          ['item_name', 'Item'],
+          ['category', 'Category'],
+          ['total', 'Total stock']
+        ], 'No stock records match these filters.'));
+    } catch (err) { showError(err.message); }
+  });
+
+  loadItems();
+  showUser();
+</script>
+</body>
+</html>
