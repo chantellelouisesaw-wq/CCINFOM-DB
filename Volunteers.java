@@ -51,4 +51,25 @@ public class Volunteers {
         return statement.executeQuery();
 
     }
+
+    public boolean update(int ID, String  volunteer_name, String role ){
+
+        String sql = "UPDATE volunteers  " +
+                "SET  volunteer_name = ?, role = ? " +
+                "WHERE volunteer_ID = ?";
+
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, volunteer_name);
+            statement.setString(2, role);
+            statement.setInt(3, ID);
+            int rowsAffected =  statement.executeUpdate();
+            return rowsAffected == 1;
+        }  catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+
+    }
 }
