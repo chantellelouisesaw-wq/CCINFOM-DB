@@ -45,7 +45,11 @@ public class Volunteer_Shift {
     }
 
     public ResultSet filterByDate(String start_date, String end_date) throws SQLException {
-        String sql = "SELECT * FROM volunteer_shift WHERE date BETWEEN ? AND ?";
+        String sql = "SELECT volunteer_shift.shift_ID, volunteer_shift.volunteer_ID,  volunteers.volunteer_name, volunteers.role, volunteer_shift.branch, volunteer_shift.date " +
+                "FROM volunteer_shift " +
+                "JOIN volunteers ON volunteer_shift.volunteer_ID = volunteers.volunteer_ID " +
+                "WHERE volunteer_shift.date BETWEEN ? AND ?" +
+                "ORDER BY volunteer_ID ";
 
         PreparedStatement statement = connection.prepareStatement(sql);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
@@ -57,13 +61,28 @@ public class Volunteer_Shift {
         return statement.executeQuery();
     }
 
-    public ResultSet filterByItem(int ID) throws SQLException {
+    public ResultSet filterByID(int ID) throws SQLException {
         String sql = "SELECT * FROM volunteer_shift WHERE shift_ID = ?";
 
         PreparedStatement statement = connection.prepareStatement(sql);
         statement.setInt(1, ID);
         return statement.executeQuery();
 
+    }
+
+    public ResultSet filterByDate(String date) throws SQLException {
+        String sql = "SELECT volunteer_shift.shift_ID, volunteer_shift.volunteer_ID,  volunteers.volunteer_name, volunteers.role, volunteer_shift.branch, volunteer_shift.date " +
+                "FROM volunteer_shift " +
+                "JOIN volunteers ON volunteer_shift.volunteer_ID = volunteers.volunteer_ID " +
+                "WHERE volunteer_shift.date = ? " +
+                "ORDER BY volunteer_ID ";
+
+        PreparedStatement statement = connection.prepareStatement(sql);
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+        LocalDate format_date = LocalDate.parse(date, formatter);
+
+        statement.setDate(1, Date.valueOf(format_date));
+        return statement.executeQuery();
     }
 
 
@@ -91,7 +110,7 @@ public class Volunteer_Shift {
         thing.deleteToVolunteerShift(2);
         ResultSet thing2 = thing.retrieveVolunteerShift();
         ResultSet thing3 = thing.filterByDate( "30 12 2025", "30 12 2026");
-        ResultSet thing4 = thing.filterByItem(1);
+        ResultSet thing4 = thing.filterByID(1);
         System.out.println(thing.deleteToVolunteerShift(2));
 
         while (thing2.next()) {
