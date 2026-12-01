@@ -66,7 +66,7 @@ CREATE TABLE `volunteer_shift` (
 
 DROP TABLE IF EXISTS `adoptions`;
 CREATE TABLE `adoptions` (
-	`adoption_ID` int(12) PRIMARY KEY NOT NULL,
+	`adoption_ID` int(12) PRIMARY KEY AUTO_INCREMENT NOT NULL,
 	`adopter_name` varchar(256) NOT NULL,
 	`age` int(3) DEFAULT NULL,
     `city` varchar(256) NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE `adoptions` (
 
 DROP TABLE IF EXISTS `donations`;
 CREATE TABLE `donations` (
-	`reference_number` int(12)PRIMARY KEY NOT NULL,
+	`reference_number` int(12)PRIMARY KEY AUTO_INCREMENT NOT NULL,
     `item_ID` int(12) NOT NULL,
 	`donor_name` varchar(256) NOT NULL,
     `branch` varchar(256) NOT NULL,
@@ -92,9 +92,9 @@ CREATE TABLE `donations` (
 
 DROP TABLE IF EXISTS `supplies_inventory`;
 CREATE TABLE `supplies_inventory` (
-	`item_ID` int(12) PRIMARY KEY  NOT NULL,
-	`item_name` varchar(256) UNIQUE NOT NULL ,
-    `description` ENUM('Usage', 'Restock') NOT NULL,
+	`item_ID` int(12) PRIMARY KEY  AUTO_INCREMENT NOT NULL,
+	`item_name` varchar(256) NOT NULL ,
+    `item_type` ENUM('Usage', 'Restock') NOT NULL,
     `category`ENUM('Medicine', 'Food', 'Cash') DEFAULT 'Cash',
     `quantity` int(6) NOT NULL,
     `record_date` DATE NOT NULL
