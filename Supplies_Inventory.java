@@ -9,19 +9,7 @@ public class Supplies_Inventory {
     Supplies_Inventory(Connection connection){
         this.connection = connection;
     }
-    /*
-    *
-    * List of the total stock (aggregated sum) available for a given item in a given category, for a given Year and Month.
-
-    Selection criteria: Year and Month chosen via drop-down prior to report generation.
-
-    Selected item: Chosen and grouped via category drop-down or specified with supply name prior to report generation.
-
-    Table: Supply Inventory Management Report
-
-
-* */
-
+    
     public ResultSet retrieveSuppliesInventory() throws SQLException {
         String sql = "SELECT * FROM supplies_inventory";
 
@@ -115,6 +103,31 @@ public class Supplies_Inventory {
 
     }
 
+    public boolean update(int ID, String name, String type,String category, int quantity, String date){
+
+        String sql = "UPDATE supplies_inventory " +
+                "SET item_name = ?, item_type = ?, category = ?, quantity = ?, record_date = ? " +
+                "WHERE item_ID = ?";
+
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MM yyyy", Locale.ENGLISH);
+            LocalDate format_date = LocalDate.parse(date, formatter);
+
+            statement.setString(1, name);
+            statement.setString(2, type);
+            statement.setString(3, category);
+            statement.setInt(4, quantity);
+            statement.setDate(5, Date.valueOf(format_date));
+            statement.setInt(6, ID);
+            int rowsAffected =  statement.executeUpdate();
+            return rowsAffected == 1;
+        }  catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+    }
     public static void main() throws SQLException {
         Connection con = null;
         String JDBC_URL = "jdbc:mysql://localhost:3306/animal_shelter";
